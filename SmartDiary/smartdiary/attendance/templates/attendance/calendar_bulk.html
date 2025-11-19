@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Mark Attendance{% endblock %}
+
+{% block content %}
+<h3 class="fw-semibold mb-3">Mark Attendance — Bulk</h3>
+<p class="small-muted mb-3">Selected employees:
+  {% for emp in employees %}
+    <strong>{{ emp.first_name }} {{ emp.last_name }}</strong>{% if not forloop.last %}, {% endif %}
+  {% endfor %}
+</p>
+
+<div class="card card-modern p-3">
+
+  <!-- Month/Year selector -->
+  <form method="POST" id="bulkSaveForm" action="{% url 'attendance:save_bulk_attendance' %}">
+    {% csrf_token %}
+
+    <div class="row mb-3 g-2 align-items-center">
+      <div class="col-auto">
+        <label for="monthSelect" class="form-label">Month</label>
+        <select id="monthSelect" class="form-select form-select-sm" name="month">
+          {% for m in months %}
+            <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <label for="yearSelect" class="form-label">Year</label>
+        <select id="yearSelect" class="form-select form-select-sm" name="year">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <table class="table table-bordered text-center">
+      <thead class="table-light">
+        <tr>
+          <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for week in calendar %}
+        <tr>
+          {% for day in week %}
+            {% if day == 0 %}
+              <td class="bg-light"></td>
+            {% else %}
+              <td class="calendar-day" data-day="{{ day }}">
+                <div class="d-flex flex-column align-items-center">
+                  <div class="day-num">{{ day }}</div>
+                  <div class="form-check mt-2">
+                    <input type="checkbox" class="day-checkbox" data-date="{{ year }}-{{ month|stringformat:"02d" }}-{{ day|stringformat:"02d" }}">
+                  </div>
+                </div>
+              </td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between mt-3">
+      <div>
+        <a href="{% url 'attendance:add_attendance' %}" class="btn btn-outline-secondary">← Back</a>
+      </div>
+
+      <div>
+        <button type="button" id="clearAll" class="btn btn-sm btn-outline-secondary me-2">Clear</button>
+        <button type="button" id="selectAll" class="btn btn-sm btn-outline-secondary me-2">Select All</button>
+        <button type="submit" class="btn btn-primary">Save Attendance</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+    // initialize checkboxes for present_days
+    const presentDays = new Set([{% for d in present_days %}{{ d }},{% endfor %}]);
+
+    document.querySelectorAll('.calendar-day').forEach(td => {
+      const day = parseInt(td.dataset.day, 10);
+      const checkbox = td.querySelector('.day-checkbox');
+      if (presentDays.has(day)) {
+        checkbox.checked = true;
+        td.classList.add('bg-success', 'text-white');
+      }
+
+      // toggle on cell click
+      td.addEventListener('click', function(e){
+        if (e.target.tagName.toLowerCase() === 'input') return;
+        checkbox.checked = !checkbox.checked;
+        td.classList.toggle('bg-success');
+        td.classList.toggle('text-white');
+      });
+    });
+
+    // collect checked dates before submit
+    document.getElementById('bulkSaveForm').addEventListener('submit', function(e){
+      // update hidden month/year fields
+      const selectedMonth = document.getElementById('monthSelect').value;
+      const selectedYear = document.getElementById('yearSelect').value;
+
+      // remove previous hidden inputs
+      document.querySelectorAll('input[name="marked_dates"]').forEach(n => n.remove());
+      document.querySelectorAll('input[name="month"]').forEach(n => n.remove());
+      document.querySelectorAll('input[name="year"]').forEach(n => n.remove());
+
+      // append month/year as hidden (for session update)
+      const monthInput = document.createElement('input');
+      monthInput.type = 'hidden';
+      monthInput.name = 'month';
+      monthInput.value = selectedMonth;
+      this.appendChild(monthInput);
+
+      const yearInput = document.createElement('input');
+      yearInput.type = 'hidden';
+      yearInput.name = 'year';
+      yearInput.value = selectedYear;
+      this.appendChild(yearInput);
+
+      const checked = Array.from(document.querySelectorAll('.day-checkbox:checked'));
+      if (checked.length === 0) {
+        if (!confirm('No dates selected. Continue without saving?')) {
+          e.preventDefault();
+          return;
+        }
+      }
+      checked.forEach(cb => {
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'marked_dates';
+        hidden.value = cb.getAttribute('data-date');
+        this.appendChild(hidden);
+      });
+    });
+
+    // select all / clear all
+    document.getElementById('selectAll').addEventListener('click', function(){
+      document.querySelectorAll('.day-checkbox').forEach(cb => {
+        cb.checked = true;
+        cb.closest('.calendar-day').classList.add('bg-success', 'text-white');
+      });
+    });
+    document.getElementById('clearAll').addEventListener('click', function(){
+      document.querySelectorAll('.day-checkbox').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.calendar-day').classList.remove('bg-success', 'text-white');
+      });
+    });
+})();
+</script>
+{% endblock %}

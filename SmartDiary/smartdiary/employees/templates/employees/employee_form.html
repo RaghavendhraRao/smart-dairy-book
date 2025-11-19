@@ -1,0 +1,56 @@
+<div class="row g-3">
+
+    <div class="col-md-6">
+        <label>First Name</label>
+        <input name="first_name" class="form-control" value="{{ employee.first_name|default:'' }}" required>
+    </div>
+
+    <div class="col-md-6">
+        <label>Last Name</label>
+        <input name="last_name" class="form-control" value="{{ employee.last_name|default:'' }}" required>
+    </div>
+
+    <div class="col-12">
+        <label>Address</label>
+        <textarea name="address" class="form-control">{{ employee.address|default:'' }}</textarea>
+    </div>
+
+    <div class="col-md-6">
+        <label>Phone</label>
+        <input name="phone" class="form-control" value="{{ employee.phone|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+        <label>ID Proof Type</label>
+        <select name="id_proof_type" class="form-select">
+            <option value="Aadhar" {% if employee.id_proof_type == 'Aadhar' %}selected{% endif %}>Aadhar</option>
+            <option value="DL" {% if employee.id_proof_type == 'DL' %}selected{% endif %}>DL</option>
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label>ID Number</label>
+        <input name="id_number" class="form-control" value="{{ employee.id_number|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+        <label>Date of Joining</label>
+        <input type="date" name="date_of_joining" class="form-control" value="{{ employee.date_of_joining|date:'Y-m-d' }}">
+    </div>
+
+    <div class="col-md-6">
+        <label>Salary Type</label>
+        <select name="salary_type" class="form-select">
+            <option value="Daily" {% if employee.salary_type == 'Daily' %}selected{% endif %}>Daily</option>
+            <option value="Weekly" {% if employee.salary_type == 'Weekly' %}selected{% endif %}>Weekly</option>
+            <option value="Monthly" {% if employee.salary_type == 'Monthly' %}selected{% endif %}>Monthly</option>
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label>Rate (₹)</label>
+        <input type="number" step="0.01" name="rate" class="form-control"
+               value="{{ employee.rate|default:'' }}">
+    </div>
+
+</div>

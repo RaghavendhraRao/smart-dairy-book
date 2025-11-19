@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Calendar — Attendance{% endblock %}
+
+{% block content %}
+
+<h3 class="fw-semibold mb-3">Mark Attendance — Calendar</h3>
+<p class="small-muted mb-4">Selected employees:
+  {% for emp in employees %}
+    <strong>{{ emp.first_name }} {{ emp.last_name }}</strong>{% if not forloop.last %}, {% endif %}
+  {% endfor %}
+</p>
+
+<div class="card card-modern p-4">
+  <form method="POST">
+    {% csrf_token %}
+
+    <h6 class="fw-semibold">Select Dates ({{ month }}/{{ year }})</h6>
+
+    <table class="table table-bordered text-center mt-3">
+      <thead>
+        <tr class="table-light">
+          <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for week in calendar %}
+        <tr>
+          {% for day in week %}
+          {% if day == 0 %}
+          <td class="bg-light"></td>
+          {% else %}
+          <td>
+            <label class="d-flex flex-column align-items-center">
+              <input type="checkbox" name="dates" value="{{ year }}-{{ month }}-{{ day }}">
+              <span>{{ day }}</span>
+            </label>
+          </td>
+          {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <button class="btn btn-primary px-4 mt-3">
+      Save Attendance
+    </button>
+  </form>
+</div>
+
+{% endblock %}

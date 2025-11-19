@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Select Employees — Attendance{% endblock %}
+
+{% block content %}
+<h3 class="fw-semibold mb-4">Mark Attendance — Select Employees & Month</h3>
+
+<div class="card card-modern p-4">
+  <form method="POST">
+    {% csrf_token %}
+    <div class="row g-3">
+
+      <div class="col-md-4">
+        <label class="form-label">Select Month</label>
+        <select name="month" class="form-select">
+          {% for m in months %}
+            <option value="{{ m }}" {% if default_month == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Select Year</label>
+        <select name="year" class="form-select">
+          {% for y in years %}
+            <option value="{{ y }}" {% if default_year == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold">Employees</label>
+        <div class="row">
+          {% for emp in employees %}
+          <div class="col-md-4 mb-2">
+            <label class="d-flex align-items-center gap-2">
+              <input type="checkbox" name="employees" value="{{ emp.id }}"> {{ emp.first_name }} {{ emp.last_name }}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-primary" type="submit">Continue to Calendar</button>
+        <a href="{% url 'attendance:attendance_home' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

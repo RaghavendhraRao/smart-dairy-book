@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark fw-bold">
+            Edit Employee
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="card-body">
+                {% include 'employees/employee_form.html' %}
+            </div>
+
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-success px-4">Update</button>
+                <a href="{% url 'employee_detail' employee.id %}" class="btn btn-secondary">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}

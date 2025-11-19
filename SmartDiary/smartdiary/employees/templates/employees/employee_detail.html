@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.first_name }} {{ employee.last_name }} — Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <div class="row">
+
+        <!-- LEFT PANEL: Employee Info -->
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white fw-bold">
+                    Employee Information
+                </div>
+
+                <div class="card-body">
+                    <h4>{{ employee.first_name }} {{ employee.last_name }}</h4>
+                    <hr>
+                    <p><strong>Address:</strong> {{ employee.address }}</p>
+                    <p><strong>Phone:</strong> {{ employee.phone }}</p>
+                    <p><strong>ID Proof:</strong> {{ employee.id_proof_type }} - {{ employee.id_number }}</p>
+                    <p><strong>Date of Joining:</strong> {{ employee.date_of_joining }}</p>
+                    <p><strong>Salary Type:</strong> {{ employee.salary_type }}</p>
+                    <p><strong>Rate (₹):</strong> {{ employee.rate }}</p>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <a href="{% url 'edit_employee' employee.id %}" class="btn btn-warning">Edit</a>
+                        <a href="{% url 'delete_employee' employee.id %}" class="btn btn-danger" onclick="return confirm('Delete this employee?');">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Earnings & Activity -->
+        <div class="col-md-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white fw-bold">
+                    Earnings & Activity
+                </div>
+
+                <div class="card-body">
+                    <h5>Total Amount Earned (All time): <span class="text-success fw-bold">₹{{ total_earned }}</span></h5>
+                    <p class="mb-3">Total Amount Earned (This month): <span class="fw-bold">₹{{ this_month_earned }}</span></p>
+
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#monthlyBreakdownModal">
+                            View Monthly Breakdown
+                        </button>
+
+                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#attendanceModal">
+                            Attendance
+                        </button>
+                    </div>
+
+                    <hr>
+
+                    <div>
+                        <h6>Quick Summary</h6>
+                        <p>Total working days (all time): <strong>{{ total_days }}</strong></p>
+                        <p>This month working days: <strong>{{ this_month_worked }}</strong></p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MONTHLY BREAKDOWN MODAL -->
+<div class="modal fade" id="monthlyBreakdownModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Monthly Earnings — Last 12 months</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <table class="table">
+          <thead>
+            <tr><th>Month</th><th class="text-end">Worked days</th><th class="text-end">Earned (₹)</th></tr>
+          </thead>
+          <tbody>
+            {% for m in monthly_earnings_list %}
+            <tr>
+              <td>{{ m.label }}</td>
+              <td class="text-end">{{ m.worked }}</td>
+              <td class="text-end">₹{{ m.earned }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ATTENDANCE POPUP MODAL (basic) -->
+<div class="modal fade" id="attendanceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Attendance Details</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p><strong>Total Working Days (all time):</strong> {{ total_days }}</p>
+
+                <div class="border p-3">
+                    <h6>Calendar (use View Calendar for detailed month view)</h6>
+                    <p class="text-muted">Click "View Calendar" from the main page to open the interactive calendar for this employee.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

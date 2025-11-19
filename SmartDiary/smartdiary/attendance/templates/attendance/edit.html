@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Edit Attendance{% endblock %}
+
+{% block content %}
+
+<h3 class="fw-semibold mb-4">Edit Attendance</h3>
+
+<div class="card card-modern p-4">
+  <form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Employee</label>
+      <input type="text" class="form-control" value="{{ record.employee.first_name }} {{ record.employee.last_name }}" disabled>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Date</label>
+      <input type="date" class="form-control" name="date" value="{{ record.date }}">
+    </div>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" name="present" {% if record.present %}checked{% endif %}>
+      <label class="form-check-label">Present</label>
+    </div>
+
+    <button class="btn btn-primary px-4">Update</button>
+    <a href="{% url 'attendance:attendance_home' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+
+  </form>
+</div>
+
+{% endblock %}
