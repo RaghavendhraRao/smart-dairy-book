@@ -18,13 +18,16 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
+from .views import home
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', home, name='home'),
     path('', RedirectView.as_view(pattern_name='notes:list', permanent=False)),  # home redirects to notes list
     path('notes/', include('notes.urls', namespace='notes')),
     path('employees/', include('employees.urls')),
     path('attendance/', include('attendance.urls', namespace='attendance')),
+    path('loans/', include('loans.urls', namespace='loans')),
 
 
 

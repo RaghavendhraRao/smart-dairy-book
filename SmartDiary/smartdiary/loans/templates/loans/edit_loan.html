@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Loan{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="fw-bold mb-4">Edit Loan</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label>Date</label>
+                <input type="date" name="date" value="{{ loan.date }}" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label>Amount</label>
+                <input type="number" step="0.01" name="amount" value="{{ loan.amount }}" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label>Amount Type</label>
+                <select name="amount_type" class="form-select" required>
+                    <option value="Cash" {% if loan.amount_type == "Cash" %}selected{% endif %}>Cash</option>
+                    <option value="Cheque" {% if loan.amount_type == "Cheque" %}selected{% endif %}>Cheque</option>
+                    <option value="Online" {% if loan.amount_type == "Online" %}selected{% endif %}>Online Transfer</option>
+                    <option value="Other" {% if loan.amount_type == "Other" %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label>Transaction Type</label>
+                <select name="transaction_type" class="form-select" required>
+                    <option value="Sending" {% if loan.transaction_type == "Sending" %}selected{% endif %}>Sending</option>
+                    <option value="Receiving" {% if loan.transaction_type == "Receiving" %}selected{% endif %}>Receiving</option>
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label>Reason</label>
+                <textarea name="reason" class="form-control" rows="2">{{ loan.reason }}</textarea>
+            </div>
+
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Update Loan</button>
+            <a href="{% url 'loans:loan_history' loan.person.id %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

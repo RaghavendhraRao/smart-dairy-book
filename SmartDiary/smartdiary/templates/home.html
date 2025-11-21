@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Home — Smart Diary{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+  <!-- Top Heading -->
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">Welcome to Smart Diary</h2>
+    <p class="text-muted">Your smart farm assistant for Employees, Earnings, Notes & Attendance</p>
+  </div>
+
+  <!-- Main Navigation Cards -->
+  <div class="row g-4">
+
+    <!-- Employees -->
+    <div class="col-md-4">
+      <div class="card card-modern p-4 text-center">
+        <h5 class="fw-semibold mb-3">Employees</h5>
+        <p class="small-muted">Manage employees, earnings, activity and more.</p>
+        <a href="{% url 'employees_list' %}" class="btn btn-primary mt-2 w-100">Go to Employees</a>
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="col-md-4">
+      <div class="card card-modern p-4 text-center">
+        <h5 class="fw-semibold mb-3">Attendance</h5>
+        <p class="small-muted">Mark daily attendance and track working hours.</p>
+        <a href="{% url 'attendance:attendance_home' %}" class="btn btn-primary mt-2 w-100">Track Attendance</a>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="col-md-4">
+      <div class="card card-modern p-4 text-center">
+        <h5 class="fw-semibold mb-3">Notes</h5>
+        <p class="small-muted">Daily reminders, farm notes and operations.</p>
+        <a href="{% url 'notes:list' %}" class="btn btn-primary mt-2 w-100">Open Notes</a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card card-modern p-4 text-center">
+        <h5 class="fw-semibold mb-3">Loans</h5>
+        <p class="small-muted">Loan reminders.</p>
+        <a href="{% url 'loans:loan_home' %}" class="btn btn-primary mt-2 w-100">Loans</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Info Section -->
+  <div class="mt-5">
+    <h4 class="fw-bold mb-3">About This Project</h4>
+    <div class="card card-modern p-4">
+
+      <p class="mb-3">
+        Smart Diary is designed to simplify your daily farm operations.  
+        You can manage:
+      </p>
+
+      <ul class="small-muted">
+        <li>✔ Employee profiles, salary, and activity tracking</li>
+        <li>✔ Monthly earnings summary and calculations</li>
+        <li>✔ Daily attendance records</li>
+        <li>✔ Notes and reminders for farm activities</li>
+      </ul>
+
+      <p class="mt-3">
+        More features coming soon — dashboard analytics, payment tracking, and harvest records.
+      </p>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

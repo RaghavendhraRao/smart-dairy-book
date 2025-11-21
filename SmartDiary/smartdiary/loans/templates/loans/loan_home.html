@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">Loans</h2>
+        <a href="{% url 'loans:add_loan' %}" class="btn btn-primary">+ Add Loan Record</a>
+    </div>
+
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Total Due (₹)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for person in persons %}
+            <tr>
+                <td>{{ person.name }}</td>
+                <td>{{ person.total_due_amount|floatformat:2 }}</td>
+                <td>
+                    <a href="{% url 'loans:loan_history' person.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3" class="text-center">No loan records found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Loan Modal -->
+<div class="modal fade" id="loanAddModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Add Loan Record</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{% url 'loans:add_loan' %}">
+        {% csrf_token %}
+
+        <div class="modal-body">
+
+          <!-- Employee Selection -->
+          <label class="form-label">Select Person</label>
+          <select name="employee" class="form-control" required>
+            <option value="">-- Select --</option>
+
+            {% for emp in employees %}
+            <option value="{{ emp.id }}">{{ emp.name }}</option>
+            {% endfor %}
+          </select>
+
+          <a href="{% url 'add_employee' %}" class="small d-block mt-1 text-primary">
+            + Create new person
+          </a>
+
+          <!-- Reason -->
+          <label class="form-label mt-3">Reason</label>
+          <textarea name="reason" class="form-control" rows="2" required></textarea>
+
+          <!-- Amount -->
+          <label class="form-label mt-3">Amount</label>
+          <input type="number" name="amount" class="form-control" required>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

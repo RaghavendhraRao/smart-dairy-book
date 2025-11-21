@@ -66,7 +66,7 @@ def attendance_home(request):
         'months': months,
         'years': years,
     }
-    return render(request, 'attendance/home.html', context)
+    return render(request, 'attendance/attendance_home.html', context)
 
 
 

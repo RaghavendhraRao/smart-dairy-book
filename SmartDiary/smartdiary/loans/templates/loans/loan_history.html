@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>{{ person.name }} - Loan History</h2>
+        <a href="{% url 'loans:add_loan' %}" class="btn btn-primary">+ Add Loan Record</a>
+    </div>
+
+    <h5>Total Due: ₹{{ total_due|floatformat:2 }}</h5>
+
+    <table class="table table-hover mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Amount Type</th>
+                <th>Transaction</th>
+                <th>Reason</th>
+                <th>Edit</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for loan in loans %}
+            <tr>
+                <td>{{ loan.date }}</td>
+                <td>{{ loan.amount|floatformat:2 }}</td>
+                <td>{{ loan.amount_type }}</td>
+                <td>{{ loan.transaction_type }}</td>
+                <td>{{ loan.reason }}</td>
+                <td>
+                    <a href="{% url 'loans:edit_loan' loan.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center">No loan history found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
