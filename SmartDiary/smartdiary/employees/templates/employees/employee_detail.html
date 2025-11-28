@@ -48,8 +48,12 @@
                             View Monthly Breakdown
                         </button>
 
-                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#attendanceModal">
+                        <button class="btn btn-outline-secondary me-2" data-bs-toggle="modal" data-bs-target="#attendanceModal">
                             Attendance
+                        </button>
+
+                        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#loanSummaryModal">
+                            Loans
                         </button>
                     </div>
 
@@ -102,23 +106,235 @@
   </div>
 </div>
 
-<!-- ATTENDANCE POPUP MODAL (basic) -->
+
+<!-- ATTENDANCE MODAL -->
+
 <div class="modal fade" id="attendanceModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
 
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Attendance Details</h5>
+                <h5 class="modal-title">Attendance Calendar</h5>
                 <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
-                <p><strong>Total Working Days (all time):</strong> {{ total_days }}</p>
 
-                <div class="border p-3">
-                    <h6>Calendar (use View Calendar for detailed month view)</h6>
-                    <p class="text-muted">Click "View Calendar" from the main page to open the interactive calendar for this employee.</p>
+                <!-- MONTH & YEAR SELECTORS -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Select Month</label>
+                        <select id="monthSelector" class="form-select">
+                            {% for m in month_list %}
+                                <option value="{{ forloop.counter0 }}">{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Select Year</label>
+                        <select id="yearSelector" class="form-select">
+                            {% for y in year_list %}
+                                <option value="{{ y }}">{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
+
+                <!-- MONTH SWITCH BUTTONS -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="changeMonth(-1)">← Prev</button>
+                    <h5 id="calendarTitle" class="m-0 fw-bold"></h5>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="changeMonth(1)">Next →</button>
+                </div>
+
+                <!-- CALENDAR -->
+                <div id="attendanceCalendar" class="border rounded p-3"></div>
+
+                <hr>
+
+                <h6>Total Working Days This Month:
+                    <span class="fw-bold" id="monthlyWorkedCount">0</span>
+                </h6>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script>
+let attendanceDates = {{ attendance_dates_json|safe }};
+
+let today = new Date();
+let currentYear = today.getFullYear();
+let currentMonth = today.getMonth();  // 0–11
+
+function renderCalendar() {
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay  = new Date(currentYear, currentMonth + 1, 0);
+    const monthName = firstDay.toLocaleString('default', { month: 'long' });
+
+    // update title
+    document.getElementById("calendarTitle").innerText = `${monthName} ${currentYear}`;
+
+    // sync dropdowns
+    document.getElementById("monthSelector").value = currentMonth;
+    document.getElementById("yearSelector").value  = currentYear;
+
+    // build calendar
+    let html = `
+        <table class="table table-bordered text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Mon</th><th>Tue</th><th>Wed</th>
+                    <th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    let row = "<tr>";
+
+    let weekday = firstDay.getDay();
+    let blanks = (weekday === 0 ? 6 : weekday - 1);
+    for (let i = 0; i < blanks; i++) row += "<td></td>";
+
+    let workedDays = 0;
+
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+        let dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        let isWorked = attendanceDates.includes(dateStr);
+        let isSunday = new Date(currentYear, currentMonth, day).getDay() === 0;
+
+        if (isWorked) workedDays++;
+
+        let cellClass = "";
+        if (isWorked)      cellClass = "bg-success text-white fw-bold";
+        else if (isSunday) cellClass = "bg-danger text-white fw-bold";
+
+        row += `<td class="${cellClass}">${day}</td>`;
+
+        if ((blanks + day) % 7 === 0) {
+            html += row + "</tr>";
+            row = "<tr>";
+        }
+    }
+
+    html += row + "</tr></tbody></table>";
+
+    // write to DOM
+    document.getElementById("attendanceCalendar").innerHTML = html;
+    document.getElementById("monthlyWorkedCount").innerText = workedDays;
+}
+
+function changeMonth(dir) {
+    currentMonth += dir;
+
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+
+    renderCalendar();
+}
+
+// 🔥 Dropdown events — change month/year directly
+document.addEventListener("change", function (e) {
+    if (e.target.id === "monthSelector") {
+        currentMonth = parseInt(e.target.value);
+        renderCalendar();
+    }
+    if (e.target.id === "yearSelector") {
+        currentYear = parseInt(e.target.value);
+        renderCalendar();
+    }
+});
+
+// start when modal opens
+document.getElementById("attendanceModal")
+    .addEventListener("shown.bs.modal", renderCalendar);
+</script>
+
+
+
+
+<!-- LOAN SUMMARY MODAL -->
+<div class="modal fade" id="loanSummaryModal" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Loan Summary</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <h5>Total Loan Due:
+                    <span class="fw-bold text-danger">₹{{ loan_total_due }}</span>
+                </h5>
+
+                <button class="btn btn-primary mt-3"
+                        data-bs-toggle="modal"
+                        data-bs-target="#loanDetailModal"
+                        data-bs-dismiss="modal">
+                    View Loan Details
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- LOAN DETAILS MODAL -->
+<div class="modal fade" id="loanDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Loan Transaction History</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                {% if loan_entries %}
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for entry in loan_entries %}
+                                <tr>
+                                    <td>{{ entry.date }}</td>
+                                    <td>{{ entry.entry_type }}</td>
+                                    <td>
+                                        {% if entry.entry_type == "BORROWED" %}
+                                            <span class="text-danger fw-bold">₹{{ entry.amount }}</span>
+                                        {% else %}
+                                            <span class="text-success fw-bold">₹{{ entry.amount }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ entry.notes }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No loan entries available.</p>
+                {% endif %}
+
             </div>
 
         </div>

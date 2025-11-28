@@ -5,6 +5,8 @@ from attendance.models import Attendance
 from datetime import date
 from calendar import monthcalendar, month_name
 import calendar
+from loans.models import LoanPerson, Loan
+import json
 
 def employees_list(request):
     employees = Employee.objects.all().order_by('first_name')
@@ -62,37 +64,32 @@ def delete_employee(request, id):
     return redirect('employees_list')
 
 
+
 def employee_detail(request, id):
-    """
-    Show employee profile + earnings and attendance summary.
-    """
     employee = get_object_or_404(Employee, id=id)
     today = date.today()
     attendance_qs = Attendance.objects.filter(employee=employee)
 
-    # Helper to count weekdays (Mon-Fri) in a month
+    # --- ATTENDANCE + EARNINGS (same as your logic) ---
     def count_weekdays(year, month):
         weeks = monthcalendar(year, month)
-        weekdays = sum(1 for w in weeks for i in range(5) if w[i] != 0)
-        return weekdays
+        return sum(1 for w in weeks for i in range(5) if w[i] != 0)
 
-    # Monthly attendance counts
     monthly_counts = {}
     for m in attendance_qs.dates('date', 'month'):
-        y, mo = m.year, m.month
-        monthly_counts[(y, mo)] = attendance_qs.filter(date__year=y, date__month=mo).count()
+        monthly_counts[(m.year, m.month)] = attendance_qs.filter(
+            date__year=m.year, date__month=m.month).count()
 
-    # Earnings calculation
     total_earned_all = 0.0
     monthly_earnings_list = []
 
-    # Last 12 months
-    for i in range(0, 12):
+    for i in range(12):
         yr = today.year
         mo = today.month - i
         while mo <= 0:
             mo += 12
             yr -= 1
+
         worked = monthly_counts.get((yr, mo), 0)
         if employee.salary_type == "Daily":
             earned = worked * float(employee.rate or 0)
@@ -101,15 +98,14 @@ def employee_detail(request, id):
             earned = 0 if weekdays == 0 else (float(employee.rate or 0) / weekdays) * worked
 
         monthly_earnings_list.append({
-            'year': yr,
-            'month': mo,
-            'label': f"{calendar.month_name[mo]} {yr}",
-            'worked': worked,
-            'earned': round(earned, 2)
+            "year": yr,
+            "month": mo,
+            "label": f"{calendar.month_name[mo]} {yr}",
+            "worked": worked,
+            "earned": round(earned, 2)
         })
         total_earned_all += earned
 
-    # Current month earnings
     cur_worked = monthly_counts.get((today.year, today.month), 0)
     if employee.salary_type == "Daily":
         cur_earned = cur_worked * float(employee.rate or 0)
@@ -117,12 +113,45 @@ def employee_detail(request, id):
         weekdays = count_weekdays(today.year, today.month)
         cur_earned = 0 if weekdays == 0 else (float(employee.rate or 0) / weekdays) * cur_worked
 
+    # --- LOANS ---
+    loan_person = LoanPerson.objects.filter(employee=employee).first()
+
+    if loan_person:
+        loan_total_due = loan_person.total_due()
+        loan_entries = Loan.objects.filter(person=loan_person).order_by("-date")
+    else:
+        loan_total_due = 0
+        loan_entries = []
+
+    # Convert attendance queryset into list of date strings
+    attendance_dates_json = json.dumps([
+        a.date.strftime("%Y-%m-%d") for a in attendance_qs
+    ])
+
+    month_list = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ]
+
     context = {
-        'employee': employee,
-        'total_days': attendance_qs.count(),
-        'total_earned': round(total_earned_all, 2),
-        'this_month_worked': cur_worked,
-        'this_month_earned': round(cur_earned, 2),
-        'monthly_earnings_list': monthly_earnings_list[::-1],  # newest first
+        "employee": employee,
+        "total_days": attendance_qs.count(),
+        "total_earned": round(total_earned_all, 2),
+        "this_month_worked": cur_worked,
+        "this_month_earned": round(cur_earned, 2),
+        "monthly_earnings_list": monthly_earnings_list[::-1],
+
+        # Loans
+        "loan_total_due": loan_total_due,
+        "loan_entries": loan_entries,
+
+        # Attendance calendar data
+        'attendance_dates_json': attendance_dates_json,
+        'year_list': range(2020, 2035),
+        'month_list': month_list,
     }
-    return render(request, 'employees/employee_detail.html', context)
+
+    return render(request, "employees/employee_detail.html", context)
+
+
+# add the attendace view details to display on popup

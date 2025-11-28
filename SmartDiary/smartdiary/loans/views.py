@@ -110,3 +110,5 @@ def add_loan_person(request):
         })
 
     return JsonResponse({"error": "Invalid request"}, status=400)
+
+
